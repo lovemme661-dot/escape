@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>고전소설 팝업북 v0.7</title><meta name="description" content="고전소설을 종이 팝업북으로 읽어요. 장면, 대사와 표현 해설, 확인 문제까지.">
+<link rel="stylesheet" href="style.css?07"></head>
+<body data-step="-1">
+<canvas id="book" tabindex="-1" role="img" aria-label="종이 팝업북"></canvas>
+<div id="cap"><div id="say"><div id="wr"><span id="step" hidden></span><span id="where"></span><span id="dots" hidden></span><button id="orig" type="button" hidden></button></div><div id="made" hidden>AI가 줄거리를 새로 쓴 글이에요. 원문이 아니에요</div><div id="txt" aria-live="polite"></div><div id="gloss" aria-live="polite" hidden></div></div>
+<div id="ctl"><button id="prev" hidden>이전</button><button id="skip" hidden></button><button id="del" hidden>이 책 지우기</button><button id="give" hidden>책 나누기</button><button id="about" hidden>작품 한눈에</button><button id="next">책 펼치기</button></div></div>
+<aside id="side" hidden aria-label="살펴보기"><div id="tabs"></div><div id="pane"><div id="quote"></div><div id="mgloss" hidden></div><div id="card"></div></div><div id="foot"><button id="back">글로 돌아가기</button><button id="sprev">이전</button><button id="main"></button></div></aside>
+<button id="shut" hidden>책 덮기</button>
+<div id="top"><button id="add">내용 넣기</button><button id="info" hidden>작품 한눈에</button><button id="story" hidden aria-pressed="false">이야기만 읽기</button><div id="nums" hidden></div></div>
+<div id="job" hidden><span id="stat" role="status"></span><button id="stop" hidden>그만</button><button id="more" hidden>이어서 만들기</button></div>
+<div id="shelf" aria-label="작품 고르기"></div>
+<div id="ed" hidden><h2>내용 넣기</h2>
+<p id="how">소설 제목만 적거나, 교과서 지문이나 소설 글을 붙여 넣으세요. 장면 10~12개와 해설, 확인 문제까지 만들어요.</p>
+<textarea id="src" spellcheck="false" placeholder="예) 운영전&#10;예) 길동이 점점 자라 여덟 살이 되매, 총명이 과인하여 …" aria-label="소설 제목이나 글"></textarea>
+<div id="edb"><button id="go">책 만들기</button><button id="halt" hidden>그만</button><button id="copy2" hidden>부탁 글 복사</button><button id="ex">닫기</button></div>
+<p id="note" aria-live="polite"></p>
+<ol id="plan" hidden aria-label="만들고 있는 장면"></ol>
+<details id="own"><summary>직접 만들기</summary>
+<div id="tools"><button id="make">AI 없이 만들기</button><button id="copy">부탁 글 복사</button><button id="now">지금 책 글 고치기</button><button id="undo" hidden>원래 글로 되돌리기</button><select id="sm" aria-label="예시 글 불러오기"><option value="">예시 글 불러오기</option></select></div>
+<div id="chk"></div></details></div>
+<div id="sheet" hidden role="dialog" aria-label="작품 한눈에"><div id="shtop"><h2 id="shname"></h2><div id="shtabs"></div><button id="shx" type="button">닫기</button></div><div id="shbody"></div></div>
+<div id="out" hidden role="dialog" aria-label="책 나누기"><div class="in"><h2>책 나누기</h2><p id="outnote"></p><label id="siteL">깃허브 주소<input id="site" type="url" placeholder="https://아이디.github.io/저장소/popup/" spellcheck="false"></label>
+<div id="outb"><button id="olink" type="button">학생용 링크 복사</button><button id="ofile" type="button">책 파일로 저장</button><button id="otext" type="button">책 글 복사</button><button id="ox" type="button">닫기</button></div><p id="outsay" aria-live="polite"></p><textarea id="outbox" hidden readonly aria-label="복사할 글"></textarea></div></div>
+<div id="wait">책을 꺼내는 중이에요</div>
+<div id="flat" hidden><img src="flat.webp" alt="펼친 팝업북: 용궁을 감싼 용왕과 신하들, 앞에 나선 자라"><div id="flattext"></div><p class="why">이 화면에서는 입체 그림을 켤 수 없어 사진으로 보여 드려요. 크롬이나 엣지에서 열면 책이 움직여요.</p></div>
+<script src="three.js"></script><script src="book.js?07"></script>
+</body></html>
