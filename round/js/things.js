@@ -1,0 +1,58 @@
+// 물건 만들기: 재료, 기본 꼴, 손에 드는 물건들
+import * as T from 'three';
+import {RoundedBoxGeometry} from './pp/RoundedBoxGeometry.js';
+import * as D from './draw.js';
+const PI=Math.PI;
+export const mats={};
+const def=(n,c,rough,metal=0,x={})=>mats[n]=new T.MeshStandardMaterial({color:new T.Color(...c),roughness:rough,metalness:metal,...x});
+def('brass',[.80,.55,.22],.3,1);def('brassd',[.42,.28,.11],.48,1);def('iron',[.10,.10,.115],.5,.85);def('steel',[.62,.65,.70],.26,1);def('steeld',[.30,.32,.36],.42,1);def('silver',[.86,.88,.92],.18,1,{emissive:new T.Color(.5,.6,.8),emissiveIntensity:.06});def('copper',[.78,.38,.20],.34,1);
+def('wood',[.17,.085,.04],.52);def('woodl',[.36,.21,.10],.6);def('ebony',[.035,.028,.026],.4);def('paper',[.80,.72,.55],.9);def('wax',[.82,.76,.62],.5);def('black',[.012,.012,.014],.75);def('velvet',[.30,.02,.04],.95);def('green',[.05,.16,.07],.8);
+def('red',[.42,.03,.04],.55);def('blue',[.05,.11,.32],.5);def('gold',[.95,.70,.28],.24,1);def('arrow',[.95,.72,.30],.45,.2,{emissive:new T.Color(.75,.45,.12),emissiveIntensity:.5});def('cork',[.45,.30,.18],.95);def('soil',[.07,.045,.03],1);def('rope',[.42,.30,.16],.95);def('white',[.78,.76,.72],.85);def('rock',[.16,.13,.12],.72,.35);def('stone',[.35,.34,.33],.85);def('leafg',[.10,.24,.12],.7);
+def('glass',[.72,.85,.88],.06,0,{transparent:true,opacity:.22,depthWrite:false});def('ice',[.60,.80,.96],.12,0,{transparent:true,opacity:.55,depthWrite:false});
+const glow=(n,c)=>{const m=mats[n]=new T.MeshBasicMaterial({color:new T.Color(...c)});m.userData={};return m};
+glow('hot',[2.6,1.1,.35]);glow('warm',[1.6,1.1,.55]);glow('beam',[1.6,2.1,3.2]);glow('cold',[.5,.9,1.6]);glow('on',[1.5,1.0,.4]);glow('dim',[.05,.04,.03]);
+export const mesh=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,typeof m=='string'?mats[m]:m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);return o};
+export const box=(w,h,d,m,x,y,z,r=.004)=>mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)),m,x,y,z);
+export const cyl=(a,b,h,m,x,y,z,n=24)=>mesh(new T.CylinderGeometry(a,b,h,n),m,x,y,z);
+export const sph=(r,m,x,y,z,n=20)=>mesh(new T.SphereGeometry(r,n,n*.7|0),m,x,y,z);
+export const tor=(r,t,m,x,y,z,n=28,arc=PI*2)=>mesh(new T.TorusGeometry(r,t,10,n,arc),m,x,y,z);
+export const lathe=(p,m,n=32)=>mesh(new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n),m);
+export const tube=(p,r,m,n=24,s=8)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>new T.Vector3(...q))),n,r,s),m);
+// 재료가 같은 조각들을 한 덩이로 (그리는 횟수 줄이기)
+export function fuse(a){const P=[],N=[],V=[],I=[];let b=0;const n3=new T.Matrix3(),v=new T.Vector3();for(const o of a){o.updateMatrix();n3.getNormalMatrix(o.matrix);const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z);V.push(u?u.getX(i):0,u?u.getY(i):0)}const x=g.index;for(let i=0;i<(x?x.count:p.count);i++)I.push(b+(x?x.getX(i):i));b+=p.count}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(V,2));g.setIndex(I);return new T.Mesh(g,a[0].material)}
+export const grp=(...a)=>{const g=new T.Group();a.flat().forEach(o=>o&&g.add(o));return g};
+export function shape(f,d,m,b=.004){const s=new T.Shape();f(s);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:20});g.translate(0,0,-d/2);return mesh(g,m)}
+export function ctex(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+export function pic(c,w,h,o={}){const t=ctex(c);const m=o.glow?new T.MeshBasicMaterial({map:t,transparent:!!o.alpha,depthWrite:!o.alpha,color:new T.Color(o.glow,o.glow,o.glow)}):new T.MeshStandardMaterial({map:t,roughness:o.rough??.85,metalness:o.metal??0,transparent:!!o.alpha,side:o.two?T.DoubleSide:T.FrontSide});if(o.add)m.blending=T.AdditiveBlending;const x=mesh(o.round?new T.CircleGeometry(w/2,64):new T.PlaneGeometry(w,h),m);x.userData.cv=c;x.userData.tx=t;return x}
+export function redraw(p,f){const g=p.userData.cv.getContext('2d');g.clearRect(0,0,p.userData.cv.width,p.userData.cv.height);f(g,p.userData.cv.width,p.userData.cv.height);p.userData.tx.needsUpdate=true}
+// 글자판
+export function tag(txt,w,h,o={}){const W=Math.round(o.px||512),H=Math.round(W*h/w);const draw=(t)=>(g)=>{const q=g.createLinearGradient(0,0,0,H);const c=o.c||['#e0bb70','#a67b35'];q.addColorStop(0,c[0]);q.addColorStop(1,c[1]);g.fillStyle=q;g.fillRect(0,0,W,H);if(!o.nob){g.strokeStyle=o.bc||'#5d431a';g.lineWidth=H*.035;g.strokeRect(H*.07,H*.07,W-H*.14,H-H*.14)}g.fillStyle=o.ink||'#241806';g.textAlign='center';g.textBaseline='middle';const L=String(t).split('\n');let s=Math.min(H*(o.k||.56)/L.length*(L.length>1?1.25:1),(W-H*.3)*.96/Math.max(...L.map(l=>[...l].reduce((a,c)=>a+(c>'\u2fff'||c=='①'?.98:c==' '?.32:.62),.2))));g.font=`bold ${s}px ${D.F}`;L.forEach((l,i)=>g.fillText(l,W/2,H/2+H*.02+(i-(L.length-1)/2)*s*1.2))};
+  const p=pic(D.cv(W,H,draw(txt)),w,h,{rough:.55,metal:o.metal??.15,glow:o.glow});if(!o.glow){p.material.emissive=new T.Color(1,1,1);p.material.emissiveMap=p.material.map;p.material.emissiveIntensity=.13}p.userData.set=t=>{if(p.userData.t===t)return;p.userData.t=t;redraw(p,draw(t))};p.userData.t=txt;return p}
+export function card(c,w=.075,h=.105){const p=pic(c,w,h,{rough:.9}),b=box(w,h,.0016,'paper',0,0,-.0012,.0004);return grp(p,b)}
+
+// 납작하고 두툼한 플라스틱 조각
+const pl=(n,c)=>mats[n]||=new T.MeshStandardMaterial({color:new T.Color(...c),roughness:.42});
+const blob=(pts,d,m,b=.012)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],0)),true),P=c.getPoints(48),s=new T.Shape(P.map(p=>new T.Vector2(p.x,p.y)));const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b*1.3,bevelSegments:4,curveSegments:20});g.translate(0,0,-d/2);return mesh(g,m)};
+export function organ(id){const a=grp();switch(id){
+  case'organ_heart':{const m=pl('oh',[.40,.055,.045]),v=pl('oh2',[.16,.10,.28]);a.add(blob([[-.034,.018],[-.018,.04],[.012,.036],[.036,.012],[.03,-.02],[.006,-.05],[-.022,-.026]],.028,m,.014),tube([[-.008,.034,0],[-.006,.062,0],[.012,.074,0],[.026,.06,0]],.0095,m,20,10),tube([[.014,.03,.01],[-.002,.055,.012],[-.022,.062,.004]],.008,v,16,10));break}
+  case'organ_lung':{const m=pl('ol',[.62,.33,.31]);for(const s of[-1,1])a.add(mesh(blob([[.022,.09],[.045,.075],[.075,.02],[.085,-.05],[.07,-.082],[.03,-.066],[.018,-.02],[.016,.05]],.04,m,.013).geometry.clone().scale(s,1,1),m));mats.ol.side=T.DoubleSide;a.add(cyl(.008,.008,.07,pl('oc',[.72,.68,.56]),0,.085,0),tube([[0,.055,0],[.018,.035,0],[.03,.02,0]],.006,'oc',10,8),tube([[0,.055,0],[-.018,.035,0],[-.03,.02,0]],.006,'oc',10,8));break}
+  case'organ_liver':a.add(blob([[-.085,.026],[-.03,.036],[.05,.024],[.082,.006],[.03,-.012],[-.03,-.04],[-.08,-.045],[-.095,-.01]],.034,pl('ov',[.27,.065,.04]),.013),blob([[-.018,-.02],[-.006,-.026],[-.008,-.052],[-.022,-.05]],.012,pl('og',[.16,.26,.08]),.006));break;
+  case'organ_stomach':a.add(tube([[.018,.062,0],[.02,.04,0]],.0085,pl('os',[.66,.42,.33]),8,10),blob([[.012,.035],[.034,.048],[.056,.03],[.052,-.012],[.022,-.042],[-.02,-.044],[-.036,-.03],[-.012,-.022],[.012,-.006]],.03,'os',.013),tube([[-.03,-.036,0],[-.052,-.034,0],[-.058,-.05,0]],.008,'os',10,10));break;
+  case'organ_kidney':{const m=pl('ok',[.42,.13,.09]);for(const s of[-1,1]){const g=blob([[.034,.036],[.056,.03],[.066,0],[.056,-.032],[.034,-.036],[.03,-.018],[.04,0],[.03,.018]],.022,m,.010).geometry.scale(s,1,1);a.add(mesh(g,m))}m.side=T.DoubleSide;a.add(tube([[-.034,0,0],[-.01,-.012,0],[.01,-.012,0],[.034,0,0]],.0045,pl('oy',[.75,.62,.25]),16,8));break}}
+  return a}
+export function fuseM(a,s=1){const m=pl('fg',[.80,.86,.82]);m.transparent=true;m.opacity=.35;const c=D.cv(128,64,g=>{g.fillStyle='#e9e4cf';g.fillRect(0,0,128,64);g.fillStyle='#1b1a16';g.font=`bold 50px ${D.F}`;g.textAlign='center';g.textBaseline='middle';g.fillText(a+'A',64,35)});const g=grp(cyl(.0125,.0125,.05,m,0,0,0,20),cyl(.0135,.0135,.014,'brass',0,.031,0,20),cyl(.0135,.0135,.014,'brass',0,-.031,0,20),cyl(.001,.001,.05,'steel',0,0,0,6));g.children[0].renderOrder=2;const l=mesh(new T.CylinderGeometry(.0129,.0129,.022,20,1,true,-.95,1.9),new T.MeshStandardMaterial({map:ctex(c),roughness:.8}));g.add(l);g.scale.setScalar(s);return g}
+export function keyM(col,no){const m=mats.brass,g=grp(cyl(.0045,.0045,.07,m,0,-.02,0),tor(.016,.004,m,0,.030,0),box(.018,.010,.004,m,.010,-.048,0,.001),box(.012,.008,.004,m,.008,-.034,0,.001));const c=D.cv(128,176,q=>{q.fillStyle=col;q.fillRect(0,0,128,176);q.fillStyle='#f3efe2';q.beginPath();q.arc(64,104,46,0,7);q.fill();q.fillStyle='#17140f';q.font=`bold 76px ${D.F}`;q.textAlign='center';q.textBaseline='middle';q.fillText(no,64,108);q.beginPath();q.fillStyle='#0009';q.arc(64,24,9,0,7);q.fill()});const t=grp(pic(c,.032,.044,{rough:.6}),box(.032,.044,.003,'black',0,0,-.0018,.002));t.position.set(-.028,.012,.004);t.rotation.z=.35;g.add(t,tor(.011,.0012,'steel',-.016,.032,0));return g}
+export function reel(r=.055){return grp(mesh(new T.CylinderGeometry(r,r,.004,36),'white',0,0,0),mesh(new T.CylinderGeometry(r*.78,r*.78,.007,36),pl('tapeb',[.10,.055,.03]),0,.005,0),mesh(new T.CylinderGeometry(r,r,.0025,36),pl('reelc',[.55,.57,.56]),0,.010,0),...[0,1,2].map(i=>mesh(new T.CylinderGeometry(r*.2,r*.2,.0147,20),'black',Math.cos(i*2.094)*r*.55,.0045,Math.sin(i*2.094)*r*.55)),mesh(new T.CylinderGeometry(r*.16,r*.16,.018,20),'steel',0,.006,0))}
+// 표지가 헝겊인 장부
+function book(d,h,w,t,c){const m=pl('bookc',c),g=grp(box(w,h,.004,m,0,0,d/2,.0015),box(w,h,.004,m,0,0,-d/2,.0015),box(.005,h,d,m,-w/2,0,0,.002),box(w-.012,h-.012,d-.004,'paper',.002,0,0,.001));if(t){const l=pic(D.cv(384,224,(q,W,H)=>{D.paperBG(q,W,H,'#e6dec6','#c6b994');q.strokeStyle='#4a3a22';q.lineWidth=5;q.strokeRect(12,12,W-24,H-24);q.fillStyle='#201c14';q.textAlign='center';q.textBaseline='middle';q.font=`62px ${D.FP}`;t.forEach((x,i)=>q.fillText(x,W/2,H/2+(i-(t.length-1)/2)*78))}),w*.68,w*.40,{rough:.9});l.position.set(.004,h*.17,d/2+.0024);g.add(l)}return g}
+export function itemModel(id,B){
+  if(id.startsWith('organ_'))return organ(id);
+  switch(id){
+   case'fuse5':return fuseM(5);case'fuse15':return fuseM(15);
+   case'wardkey':return keyM('#8c2f28',3);case'labkey':return keyM('#2f5684',6);case'basekey':return keyM('#2f6a4a',0);
+   case'uvtube':{const g=grp(cyl(.013,.013,.20,pl('uvg',[.24,.12,.52]),0,0,0,18),cyl(.0135,.0135,.02,'steel',0,.105,0,18),cyl(.0135,.0135,.02,'steel',0,-.105,0,18));g.rotation.z=PI/2;return grp(g)}
+   case'powder':{const c=D.cv(256,330,(g,w,h)=>{D.paperBG(g,w,h,'#d9d0b6','#b5a884');g.fillStyle='#7a2a22';g.fillRect(0,60,w,70);g.fillStyle='#f4eedd';g.font=`bold 44px ${D.F}`;g.textAlign='center';g.fillText('현상 가루',w/2,110);g.fillStyle='#2a251b';g.font=`30px ${D.F}`;g.fillText('한 봉지에',w/2,200);g.fillText('물 4컵',w/2,244)});return grp(box(.09,.116,.022,'paper',0,0,0,.009),mesh(new T.PlaneGeometry(.082,.106),new T.MeshStandardMaterial({map:ctex(c),roughness:.9}),0,0,.0118))}
+   case'tape':{const r=reel(.06);r.rotation.x=PI/2;const b=box(.14,.14,.012,pl('tbox',[.36,.30,.20]),0,0,-.012,.002);const l=pic(D.cv(256,80,g=>{g.fillStyle='#e6dec6';g.fillRect(0,0,256,80);g.fillStyle='#201c14';g.font=`46px ${D.FP}`;g.textAlign='center';g.fillText('10월 28일 회진',128,54)}),.12,.036);l.position.set(0,-.085,-.004);return grp(b,r,box(.13,.04,.006,'paper',0,-.085,-.008,.001),l)}
+   case'ledger':return book(.03,.20,.145,['시험 장부','9번 약'],[.10,.055,.04])}
+  return sph(.03,'brass')}
+export {D,T,PI};
