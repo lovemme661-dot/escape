@@ -195,5 +195,8 @@ void main(){vec2 p=u;p.x=(p.x-.5)*2.;float a=n(vec2(p.x*2.6+o,p.y*2.4-t*1.5))*.6
   // 직접 쓴 물감은 종류마다 하나씩 남겨 두어 다음 방에서도 같은 프로그램을 쓴다
   bin(m){if(this.lite&&m.isShaderMaterial){const P=this.pool??=new Map(),k=m.vertexShader+m.fragmentShader+JSON.stringify(m.defines||{})+m.side+m.blending;if(!P.has(k)){P.set(k,m);if(m.uniforms.map)m.uniforms.map.value=null;return}if(P.get(k)==m)return}m.dispose()}
   drop(R){this.pc?.forEach(m=>this.bin(m));this.pc?.clear();R.pr?.forEach(p=>p.rt.dispose());R.disp.forEach(d=>{d.dispose();if(d.isTexture&&d.image?.close)d.image.close()});const own=new Set(Object.values(mats));R.group.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();for(const m of[o.material,o.userData.m0].flat()){if(!m?.isMaterial)continue;for(const k of['map','emissiveMap','alphaMap'])if(m[k]?.isCanvasTexture)m[k].dispose();if(!own.has(m))this.bin(m)}})}
+  // 그리기를 맡긴 장마다 표를 달아, 끝나지 않은 장이 둘이면 기다린다 (0.4초가 넘으면 그냥 그린다)
+  mark(t){const g=this.r.getContext(),f=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);if(f){g.flush();(this.fq??=[]).push({f,t})}}
+  busy(t){const g=this.r.getContext(),Q=this.fq;if(!Q?.length)return false;if(g.isContextLost()){this.fq=[];return false}while(Q.length&&(t-Q[0].t>400||g.getSyncParameter(Q[0].f,g.SYNC_STATUS)==g.SIGNALED))g.deleteSync(Q.shift().f);return Q.length>1}
   frame(dt){U.t.value+=dt;const t=U.t.value;this.sf=(this.sf||0)+1;this.r.info.reset();this.out.uniforms.t.value=t%100;if(this.lite){const o=this.out.uniforms,v=1-o.fade.value;this.r.toneMappingExposure=o.ex.value;if(v!==this.fdv){this.fdv=v;(this.fdel??=document.getElementById('fd')).style.opacity=v;this.fdel.style.display=v>.001?'':'none'}this.r.render(this.scene,this.cam)}else this.comp.render(dt)}
 }
