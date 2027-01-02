@@ -174,7 +174,7 @@ textarea{height:46vh;height:46dvh}textarea.sm{height:84px}
 #copill{left:14px;top:14px;display:flex;align-items:center;gap:7px;min-height:40px;padding:4px 14px;border-radius:22px;font-size:16px;pointer-events:auto;white-space:nowrap;z-index:1}
 #copill b{font-weight:700}#copill i{width:10px;height:10px;border-radius:50%;background:#7fd66e;box-shadow:0 0 0 2px #0006}#copill.off i{background:#e8a33a}
 #hud.fo #copill{left:112px}
-#colook{right:16px;top:124px;padding:3px 12px;background:var(--dk);border:1px solid var(--br2);border-radius:16px;font-size:15px;max-width:46vw;text-align:right}
+#colook{right:16px;top:134px;padding:3px 12px;background:var(--dk);border:1px solid var(--br2);border-radius:16px;font-size:15px;max-width:46vw;text-align:right}
 body.co #tst{top:66px}
 body.co #hud:has(#side:not([hidden])) #tst{top:112px}
 #tst p.chat{font-size:18px;overflow-wrap:anywhere}
@@ -210,6 +210,6 @@ body.co #tst{top:calc(62px + env(safe-area-inset-top,0px))}body.co #hud:has(#bac
 @media(min-width:901px) and (min-height:481px){#hud.fo:has(#cnt:not([hidden])):not(:has(#side:not([hidden]):not(.min))) #say{left:min(200px,18vw);right:296px;transform:none;width:fit-content;max-width:none;margin:0 auto}}
 .rms .fr{background:#1a1410ee;color:#f7ead0}
 body.co #hud.fo:has(#say.on) #tst{top:170px!important}
-@media(max-width:900px) and (min-height:481px){body.co #hud:has(#say.on) #tst{top:214px!important}}
+@media(max-width:900px) and (min-height:481px){body.co #hud:has(#say.on) #tst,body.co #hud.fo:has(#say.on) #tst{top:214px!important}}
 @media(max-height:480px){body.co #hud.fo:has(#say.on) #tst{top:136px!important}}
 @media(min-width:901px) and (min-height:481px){#hud.fo:not(:has(#side:not([hidden]):not(.min))):has(#cnt:not([hidden])) #say{top:118px}}
