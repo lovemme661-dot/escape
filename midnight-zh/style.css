@@ -169,3 +169,4 @@ textarea{height:46vh;height:46dvh}textarea.sm{height:84px}
 @media(min-width:901px) and (min-height:481px){#hud.fo:has(#side:not([hidden]):not(.min)) #say{left:338px;right:296px;transform:none;width:fit-content;max-width:none;margin:0 auto}}
 .pp{overflow-x:hidden}
 @media(max-width:720px){.pp .cl{margin:0 -20px -26px;bottom:-26px}.ht{gap:5px}.ht button{white-space:nowrap;padding-left:4px;padding-right:4px;font-size:15px}.ht button b{margin-right:4px}}
+@media(max-height:480px) and (min-width:621px) and (max-width:900px){#hud.fo #cnt{left:auto;right:max(8px,env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px))}#hud.fo:has(#cnt:not([hidden])) #say{right:236px}}
